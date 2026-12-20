@@ -42,5 +42,5 @@ Example notes: [[3_Additive_Attention]] · [[10_RoPE_ALiBi]] · [[11_KV_Cache]]
 - **Fallback:** if the deck is unavailable (for example, password-protected), use the highest-quality video frame and say so in the note.
 
 # 4. File & naming conventions
-- Lecture notes: `learning/LLMs/<Series>/<N>_<Short_Name>.md`, e.g. `learning/LLMs/Attention/10_RoPE_ALiBi.md`.
+- Lecture notes: `learning/llms/<Series>/<N>_<Short_Name>.md`, e.g. `learning/llms/attention/10_RoPE_ALiBi.md`.
 - Link notes in a chain: Previous → Next.
