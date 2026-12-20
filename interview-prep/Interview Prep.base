@@ -1,0 +1,38 @@
+filters:
+  and:
+    - file.inFolder("interview-prep")
+    - file.ext == "md"
+    - file.name != "template"
+properties:
+  note.confidence:
+    displayName: Confidence (1-7)
+  note.last_reviewed:
+    displayName: Last reviewed
+  note.topics:
+    displayName: Topics
+views:
+  - type: table
+    name: All notes
+    order:
+      - file.name
+      - topics
+      - confidence
+      - last_reviewed
+    sort:
+      - property: topics
+        direction: ASC
+  - type: table
+    name: Weak spots (confidence < 5)
+    filters:
+      and:
+        - confidence < 5
+    order:
+      - file.name
+      - confidence
+      - topics
+      - last_reviewed
+    sort:
+      - property: confidence
+        direction: ASC
+      - property: last_reviewed
+        direction: ASC

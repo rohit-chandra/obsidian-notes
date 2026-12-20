@@ -221,3 +221,30 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Public Obsidian folders. Keep everything else at the vault root local.
+/*
+!/.gitignore
+!/README.md
+!/LICENSE
+!/blog/
+!/Excalidraw/
+!/interview-prep/
+!/learning/
+
+# Local settings, credentials, and sync artifacts
+.*
+!/.gitignore
+*.pem
+*.key
+*.p12
+*.pfx
+*.kdbx
+id_rsa*
+id_ed25519*
+credentials*.json
+secrets.*
+node_modules/
+Thumbs.db
+desktop.ini
+*sync-conflict*
