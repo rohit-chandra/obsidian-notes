@@ -1,5 +1,5 @@
 Simplified Self-Attention: a sentence attends to itself for the first time, with no trainable weights (q = k = v = x)
-Previous: [[4_Dot_Product_Attention]] · Map: [[1_The_Attention_Family]]
+Previous: [[4-dot-product-attention]] · Map: [[1-the-attention-family]]
 
 > [!important] Remember
 > - Self-attention = a sentence attending to **itself**, so the weight matrix is **square** (rows = askers, columns = words being looked at).
@@ -209,7 +209,7 @@ Z       = weights @ X                     # 6x3
 - **Softmax beats divide-by-sum:** it handles negative scores and amplifies the winner. Big's weights: 0.16, 0.18, 0.13, 0.21, 0.17, 0.15 → z(2) = [0.60, 0.34, 0.58].
 - **All at once:** $Z = \text{softmax}(XX^\top)X$. ==Scores are symmetric, but weights generally are not==.
 
-**Next ([[6_QKV_Self_Attention]]):** self-attention with trainable weights. $W_q, W_k, W_v$ give each word a query, key and value. The learned projections are what can sharpen these flat weights; the $\sqrt{d}$ scaling keeps the softmax from saturating (it makes weights flatter, not sharper).
+**Next ([[6-qkv-self-attention]]):** self-attention with trainable weights. $W_q, W_k, W_v$ give each word a query, key and value. The learned projections are what can sharpen these flat weights; the $\sqrt{d}$ scaling keeps the softmax from saturating (it makes weights flatter, not sharper).
 
 # Resources:
 1. Video: https://www.youtube.com/watch?v=vQPCjniSfNU (Vizuara, The Attention Family, Lecture 5)

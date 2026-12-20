@@ -1,5 +1,5 @@
 Multi-Head Attention (MHA, Transformer 2017): run several causal attention heads in parallel, place their outputs side by side, mix them with W_out, and compute all heads in one matrix multiplication
-Previous: [[7_Causal_Attention]] · Map: [[1_The_Attention_Family]]
+Previous: [[7-causal-attention]] · Map: [[1-the-attention-family]]
 
 > [!important] Remember
 > - One head = one softmax row per token = one way of looking. Several heads = several independent looks.
@@ -185,7 +185,7 @@ $$\text{MHA}(X) = \text{concat}(\text{head}_1,\dots,\text{head}_h)\,W_{out}$$
 - **Looping** over heads is correct but slow (4000 heads ≈ 1 s), because the heads wait in line.
 - **Weight split:** one big $W_q, W_k, W_v$, then `view` + `transpose(1, 2)` so scores are (B, h, T, T). One call, same output as the loop. Shapes go (2, 6, 6) → (2, 2, 6, 3) → (2, 2, 6, 6) → back to (2, 6, 6).
 
-**Next ([[9_Position_Embeddings]]):** attention has no sense of word order, so position information has to be injected. The lecture covers learned, sinusoidal and rotary (RoPE) position embeddings, among others.
+**Next ([[9-position-embeddings]]):** attention has no sense of word order, so position information has to be injected. The lecture covers learned, sinusoidal and rotary (RoPE) position embeddings, among others.
 
 # Resources:
 1. Video: https://www.youtube.com/watch?v=IOmg660SvmM (Vizuara, The Attention Family, Lecture 8)

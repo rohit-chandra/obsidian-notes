@@ -1,5 +1,5 @@
 Dot-Product Attention (Luong, 2015) and Scaled Dot-Product Attention (Transformer, 2017): the score becomes a multiplication, then gets divided by √d
-Previous: [[3_Additive_Attention]] · Map: [[1_The_Attention_Family]]
+Previous: [[3-additive-attention]] · Map: [[1-the-attention-family]]
 
 > [!important] Remember
 > - Dot-product score: $q \cdot k$. No parameters, and a whole sentence is scored in **one matmul** (Luong, 2015).
@@ -221,7 +221,7 @@ $$\text{score}(q, k) = \frac{q \cdot k}{\sqrt{d}}$$
 - **The fix:** $q \cdot k / \sqrt{d}$ keeps the score variance ≈ 1 at any d. ==It's the same knob as sampling temperature==.
 - **Category 1 (scoring) is complete:** additive → dot product → scaled dot product, and the third is inside every transformer.
 
-**Next ([[5_Simplified_Self_Attention]]):** so far one sequence attended to *another* (the translation looked at the source). Next, a sentence attends to **itself**: every word rebuilds itself as a mixture of the whole sentence, computed by hand for four words. Something to think about first: when a sentence looks at itself, who plays the asker and who gets asked?
+**Next ([[5-simplified-self-attention]]):** so far one sequence attended to *another* (the translation looked at the source). Next, a sentence attends to **itself**: every word rebuilds itself as a mixture of the whole sentence, computed by hand for four words. Something to think about first: when a sentence looks at itself, who plays the asker and who gets asked?
 
 ![[dot-product-attention-12-next-self-attention.png]]
 

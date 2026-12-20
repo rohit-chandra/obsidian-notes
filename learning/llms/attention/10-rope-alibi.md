@@ -1,5 +1,5 @@
 RoPE, ALiBi and longer context: rotate q and k so the score sees only distance, subtract a distance penalty, and stretch RoPE's angles to read text longer than training
-Previous: [[9_Position_Embeddings]] · Map: [[1_The_Attention_Family]]
+Previous: [[9-position-embeddings]] · Map: [[1-the-attention-family]]
 
 > [!important] Remember
 > - **RoPE** rotates each 2-D pair of q (at position m) by $m\theta_i$ and of k (at n) by $n\theta_i$. The score then depends only on **n − m**. Values are **not** rotated.
@@ -183,7 +183,7 @@ $$\text{base}' = \text{base}\cdot s^{\,d/(d-2)} = 10000 \cdot 4^{128/126} \appro
 - Beyond the training length, the slow pairs hit unseen angles (0.47 rad at 4K vs 1.89 rad at 16K).
 - PI: divide positions by s (cheap, but blurs neighbours). NTK: raise the base (10,000 → ~40,890 for 4×). YaRN: keep fast pairs, squeeze slow pairs, plus a temperature.
 
-**Next:** [[11_KV_Cache]]. Why generation stores keys and values (and not queries), and how much memory that cache needs.
+**Next:** [[11-kv-cache]]. Why generation stores keys and values (and not queries), and how much memory that cache needs.
 
 # Resources:
 1. Video: https://www.youtube.com/watch?v=sWyJ0L-cfMw (Vizuara, The Attention Family, Lecture 10)

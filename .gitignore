@@ -225,7 +225,7 @@ __marimo__/
 # Public Obsidian folders. Keep everything else at the vault root local.
 /*
 !/.gitignore
-!/README.md
+!/readme.md
 !/LICENSE
 !/blog/
 !/excalidraw/

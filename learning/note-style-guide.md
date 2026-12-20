@@ -1,5 +1,5 @@
 Note Style Guide: how lecture/study notes in this vault are written (reference for me and for Claude)
-Example notes: [[3_Additive_Attention]] · [[10_RoPE_ALiBi]] · [[11_KV_Cache]]
+Example notes: [[3-additive-attention]] · [[10-rope-alibi]] · [[11-kv-cache]]
 
 > [!important] Remember
 > - Purpose: ==concise notes for staff-level AI Engineer interviews== (OpenAI / Anthropic / Google DeepMind).
@@ -7,7 +7,7 @@ Example notes: [[3_Additive_Attention]] · [[10_RoPE_ALiBi]] · [[11_KV_Cache]]
 > - Images: ==hi-res (≥ ~2,000 px wide), full slide with all its info==, never a low-res screenshot or a cropped "overview".
 
 # 1. Structure of a note (in this order)
-1. **Header:** a one-line description, then `Previous: [[…]] · Map: [[1_The_Attention_Family]]` (or the series map).
+1. **Header:** a one-line description, then `Previous: [[…]] · Map: [[1-the-attention-family]]` (or the series map).
 2. **`> [!important] Remember`:** the 3–5 one-line takeaways of the lecture.
 3. **Numbered `#` sections** in lecture order (0. Recap of the previous lecture, 1. Where it sits on the map, …), with `---` between big parts.
 4. **`> [!question] Interview questions`:** 5–7 frontier-lab-level Q&As, placed before the Recap.
@@ -42,5 +42,5 @@ Example notes: [[3_Additive_Attention]] · [[10_RoPE_ALiBi]] · [[11_KV_Cache]]
 - **Fallback:** if the deck is unavailable (for example, password-protected), use the highest-quality video frame and say so in the note.
 
 # 4. File & naming conventions
-- Lecture notes: `learning/llms/<Series>/<N>_<Short_Name>.md`, e.g. `learning/llms/attention/10_RoPE_ALiBi.md`.
+- Lecture notes: `learning/llms/<series>/<n>-<short-name>.md`, e.g. `learning/llms/attention/10-rope-alibi.md`.
 - Link notes in a chain: Previous → Next.

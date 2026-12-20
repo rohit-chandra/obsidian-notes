@@ -1,5 +1,5 @@
 Self-Attention with Trainable Weights: three learned matrices Wq, Wk, Wv turn each embedding into a query, key and value, giving softmax(QKᵀ/√d)V
-Previous: [[5_Simplified_Self_Attention]] · Map: [[1_The_Attention_Family]]
+Previous: [[5-simplified-self-attention]] · Map: [[1-the-attention-family]]
 
 > [!important] Remember
 > - Raw embeddings give nothing to train: the same x always produces the same scores.
@@ -149,7 +149,7 @@ $$z_{\text{ball}} = 0.17\,v_1 + 0.16\,v_2 + 0.25\,v_3 + 0.10\,v_4 + 0.31\,v_5 = 
 
 ![[qkv-self-attention-11-sqrt-d-variance.png]]
 
-> Note: the video says "lecture 3" for the √d derivation. It's in [[4_Dot_Product_Attention]].
+> Note: the video says "lecture 3" for the √d derivation. It's in [[4-dot-product-attention]].
 
 # 12. The formula, symbol by symbol
 $$\text{Attention}(Q, K, V) = \text{softmax}\!\left(\frac{QK^\top}{\sqrt{d}}\right)V$$
@@ -222,7 +222,7 @@ class SelfAttention(nn.Module):
 - $\sqrt d$ keeps $\text{Var}(q\cdot k)$ near 1, so softmax doesn't saturate.
 - $\text{Attention}(Q,K,V) = \text{softmax}(QK^\top/\sqrt d)\,V$, about twenty lines of PyTorch.
 
-**Next ([[7_Causal_Attention]]):** masked (causal) self-attention. A text-generating model must not see the future, so query 3 may only attend to keys 1–3. One triangular mask on the score matrix turns this mechanism into GPT's attention.
+**Next ([[7-causal-attention]]):** masked (causal) self-attention. A text-generating model must not see the future, so query 3 may only attend to keys 1–3. One triangular mask on the score matrix turns this mechanism into GPT's attention.
 
 # Resources:
 1. Video: https://www.youtube.com/watch?v=wshXBhGItkM (Vizuara, The Attention Family, Lecture 6)

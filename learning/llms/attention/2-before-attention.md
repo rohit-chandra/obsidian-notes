@@ -127,7 +127,7 @@ Translation in 2014: a Network that reads a sentence and writes a sentence
 - ==The weights **change for every output word**.==
 - Timeline: **Bahdanau (additive) attention, 2014** → **dot-product attention, 2015** → **scaled dot-product attention, 2017** (*Attention Is All You Need*).
 
-> [!tip] Intuition: the look-back as a formula (details in [[3_Additive_Attention]])
+> [!tip] Intuition: the look-back as a formula (details in [[3-additive-attention]])
 > $$c_i = \sum_j \alpha_{ij}\, h_j, \qquad \sum_j \alpha_{ij} = 1$$
 > - $h_j$: the kept encoder states, one per input word.
 > - $\alpha_{ij}$: how much output word $i$ cares about input word $j$ right now.
@@ -173,4 +173,4 @@ Translation in 2014: a Network that reads a sentence and writes a sentence
 # Resources:
 1. Video: [Before Attention: The bottleneck of a single context vector (Lecture 2)](https://www.youtube.com/watch?v=IG2gl6sKj_c)
 2. Slides: https://lecture2-attention-mechanisms.vercel.app
-3. Previous: [[1_The_Attention_Family]]
+3. Previous: [[1-the-attention-family]]
