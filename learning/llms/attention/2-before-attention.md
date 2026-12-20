@@ -1,7 +1,7 @@
 Before Attention: The bottleneck of a single context vector
 
 Why RNNs were breaking?
-![[before-attention-00a-three-parts.png]]
+![before attention 00a three parts](attachments/before-attention-00a-three-parts.png)
 
 > [!important] Remember
 > - seq2seq = encoder RNN reads the sentence, decoder RNN writes the translation.
@@ -14,7 +14,7 @@ Why RNNs were breaking?
 # 1. The Machine
 Translation in 2014: a Network that reads a sentence and writes a sentence
 
-![[before-attention-00b-sentence-in-sentence-out.png]]
+![before attention 00b sentence in sentence out](attachments/before-attention-00b-sentence-in-sentence-out.png)
 
 - **Neural Machine Translation (NMT)** = a **sequence-to-sequence (seq2seq)** model: ==sentence in → sentence out==.
 - ==Input and output lengths **don't have to match**== (4 words in, 3 words out).
@@ -22,7 +22,7 @@ Translation in 2014: a Network that reads a sentence and writes a sentence
 - For simplicity: **1 word = 1 token** (real tokenizers usually split into sub-words).
 
 ## A word, to a network, is a vector
-![[before-attention-01-word-vectors.png]]
+![before attention 01 word vectors](attachments/before-attention-01-word-vectors.png)
 
 - Every token is turned into an **embedding vector** (e.g. Word2Vec). Real models use 768+ dimensions; shown here in 2D.
 - ==Words with **similar meaning point in similar directions**== → they cluster (fruits together, animals together).
@@ -36,7 +36,7 @@ Translation in 2014: a Network that reads a sentence and writes a sentence
 > - Memory hook: "are the two arrows pointing the same way?", not "how long are they?".
 
 ## Encoder → Context Vector → Decoder
-![[before-attention-02-encoder-decoder.png]]
+![before attention 02 encoder decoder](attachments/before-attention-02-encoder-decoder.png)
 
 - **Encoder** reads the English sentence and ==squeezes it into **one vector**== = the **context vector**.
 - **Decoder** uses only that vector to write the French sentence, one token at a time.
@@ -44,13 +44,13 @@ Translation in 2014: a Network that reads a sentence and writes a sentence
 
 
 # 2. The Context Vector
-![[before-attention-04-context-vector.png]]
+![before attention 04 context vector](attachments/before-attention-04-context-vector.png)
 
 - ==**Context vector** = the encoder's **final hidden state**== (h4 here).
 - **Fixed size** (a few hundred numbers), ==whether the sentence has 4 words or 50==.
 
 ## How it's built: the encoder, unrolled
-![[before-attention-03-encoder-unrolled.png]]
+![before attention 03 encoder unrolled](attachments/before-attention-03-encoder-unrolled.png)
 
 - ==It's **one RNN**, drawn once per **time step**==. It is not 4 separate networks.
 - At each step, the RNN takes **2 inputs**:
@@ -69,7 +69,7 @@ Translation in 2014: a Network that reads a sentence and writes a sentence
 > - Memory hook: new summary = squash(old summary + new word).
 
 ## How it's used: the decoder, the same trick in reverse
-![[before-attention-05-decoder.png]]
+![before attention 05 decoder](attachments/before-attention-05-decoder.png)
 
 - The decoder is **another RNN**. ==Its first input is the **context vector**==.
 - Each step outputs:
@@ -85,7 +85,7 @@ Translation in 2014: a Network that reads a sentence and writes a sentence
 # 3. Why It Breaks
 
 ## Flaw 1: Fixed capacity
-![[before-attention-06-fixed-capacity.png]]
+![before attention 06 fixed capacity](attachments/before-attention-06-fixed-capacity.png)
 
 - ==The vector size stays the same, but sentences get longer.==
 - Rough intuition: 800 dims / 8 words ≈ **100 dims per word**, while 800 dims / 40 words ≈ **20 dims per word**.
@@ -95,7 +95,7 @@ Translation in 2014: a Network that reads a sentence and writes a sentence
 > It's one suitcase of fixed size for every trip. A weekend trip fits easily. For a month-long trip you have to leave things behind, and the decoder can only unpack what made it into the suitcase.
 
 ## Flaw 2: Fading memory (recency bias)
-![[before-attention-07-fading-memory.png]]
+![before attention 07 fading memory](attachments/before-attention-07-fading-memory.png)
 
 - ==Every new word **overwrites a little** of the hidden state.==
 - By the end, ==the **early words are almost erased**==, and the final state mostly remembers the **last few words**.
@@ -104,7 +104,7 @@ Translation in 2014: a Network that reads a sentence and writes a sentence
 > Toy example: suppose each step keeps 90% of what the state held before. After 4 more words the first word keeps $0.9^4 \approx 0.66$ of its signal, but after 20 more words only $0.9^{20} \approx 0.12$. It's like a photocopy of a photocopy: each copy is a bit fainter, and the first page fades most.
 
 ## Flaw 3: Long-range dependencies
-![[before-attention-08-long-range-dependency.png]]
+![before attention 08 long range dependency](attachments/before-attention-08-long-range-dependency.png)
 
 - *"The teacher who was teaching a difficult concept to the students, smiled."*
 - Who smiled? The **teacher**. But "teacher" is at the **start**, and "students" is the **nearest noun** to "smiled".
@@ -112,14 +112,14 @@ Translation in 2014: a Network that reads a sentence and writes a sentence
 - **LSTMs** helped somewhat, but didn't fully solve this.
 
 ## The evidence
-![[before-attention-09-quality-vs-length.png]]
+![before attention 09 quality vs length](attachments/before-attention-09-quality-vs-length.png)
 
 - **Single context vector**: ==translation quality **collapses after ~20 words**==.
 - **With attention**: quality **stays flat** as sentences get longer.
 
 
 # The Fix (next lecture): Let the decoder look back
-![[before-attention-10-the-fix-look-back.png]]
+![before attention 10 the fix look back](attachments/before-attention-10-the-fix-look-back.png)
 
 - The encoder already computed `h1, h2, h3…`, which are good summaries of each part of the sentence, and **we threw them away**.
 - Idea: at **every output word**, ==let the decoder **look back at ALL encoder states** and decide which matter **right now**==.

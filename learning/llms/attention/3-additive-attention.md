@@ -16,7 +16,7 @@ Previous: [[2-before-attention]] · Map: [[1-the-attention-family]]
 # 1. Where it sits on the map
 **Category 1 – Scoring** (how the attention score is computed). ==Additive attention is the *first* member==. Dot product and scaled dot product come next.
 
-![[additive-attention-01-attention-map.png]]
+![additive attention 01 attention map](attachments/additive-attention-01-attention-map.png)
 
 ---
 
@@ -25,7 +25,7 @@ At **every output word**, ==the decoder looks back at **all** encoder states==. 
 - Writing "chat" (French for cat), the decoder gives "cat" 0.75 and spreads the rest across the other words.
 - This looking-with-weights is what got the name *attention*.
 
-![[additive-attention-02-look-back-idea.png]]
+![additive attention 02 look back idea](attachments/additive-attention-02-look-back-idea.png)
 
 # 3. Weighted average → context vector
 - ==Multiply each encoder state by its weight and add them up==. The result is one vector that's "75% cat".
@@ -37,11 +37,11 @@ At **every output word**, ==the decoder looks back at **all** encoder states==. 
 > - Weights are soft (no hard 0/1 pick), so every word still contributes a little, and the whole thing stays differentiable and trainable.
 > - Memory hook: a smoothie recipe. Same ingredients every time, but a different recipe for every output word.
 
-![[additive-attention-03-weighted-average.png]]
+![additive attention 03 weighted average](attachments/additive-attention-03-weighted-average.png)
 
 - **Key shift:** the old model also had a context vector, but it was computed **once** and reused at every step. ==Attention builds a **fresh context vector per output word**== (c1, c2, c3…).
 
-![[additive-attention-04-context-vector-per-step.png]]
+![additive attention 04 context vector per step](attachments/additive-attention-04-context-vector-per-step.png)
 
 # 4. So what *is* attention?
 > Build a fresh summary of a set of vectors for whoever is asking. It's always the same three moves: ==**score → softmax → weighted average**==. The output is the context vector.
@@ -59,7 +59,7 @@ At **every output word**, ==the decoder looks back at **all** encoder states==. 
 - **Encoder (left):** the RNN chain from lecture 2, with *all* the states h1…h4 kept. (The paper uses a bidirectional RNN, so ==each h also knows the words that come after it==.)
 - **Decoder (right):** **2 inputs** are the previous state s1 (it knows "Le" has been written) and the context vector c2. **2 outputs** are the next word ("chat") and the next state s2.
 
-![[additive-attention-05-bahdanau-architecture.png]]
+![additive attention 05 bahdanau architecture](attachments/additive-attention-05-bahdanau-architecture.png)
 
 # 6. The same step, in full detail
 1. **Scores:** each score is $f(s_1, h_j)$, ==a small neural network that compares s1 with one h==.
@@ -74,7 +74,7 @@ At **every output word**, ==the decoder looks back at **all** encoder states==. 
 > - Why concatenate $[c_2 ; s_1]$: $c_2$ says **what to translate now**, $s_1$ says **what has been written so far**. Both are needed to choose the next word.
 > - Memory hook: look (scores) → focus (softmax) → gather (context) → speak (predict).
 
-![[additive-attention-06-one-step-full-detail.png]]
+![additive attention 06 one step full detail](attachments/additive-attention-06-one-step-full-detail.png)
 
 ### How one decoding step is processed, in detail
 **Setting:** translating "The cat sat today". The encoder has already produced $h_1 \dots h_4$ (computed ==once per sentence==). The decoder has written "Le", so its state $s_1$ "knows Le". Goal of this step: write word 2.
@@ -140,7 +140,7 @@ s_new = rnn_cell(s_prev, embed(y), c)  # s2, ready for the next step
 
 - **Decoder state update:** the new state is built from the *previous state + the word just written + the context just used*. So ==s2 "knows" it has written "Le chat"==. **s is the "me"** in =="how relevant is this input word to me, right now?"==
 
-![[additive-attention-14-decoder-state-update.png]]
+![additive attention 14 decoder state update](attachments/additive-attention-14-decoder-state-update.png)
 
 - Same RNN as lecture 2, with ==one upgrade: the context vector is now a third input==. Each new state is built from the previous state, the word just written, and the context just used ($s_0 \to s_1$ uses "Le" and $c_1$; $s_1 \to s_2$ uses "chat" and $c_2$).
 
@@ -163,17 +163,17 @@ $$s_i = \tanh\!\big(W_s\, s_{i-1} + W_y\, E[y_i] + W_c\, c_i\big)$$
 - The decoder **stops itself** by writing a special end-of-sequence token.
 - ==**Input and output lengths don't need to match**== ("I am hungry" → "J'ai faim"). The English sentence is encoded once, and every step looks at all of it.
 
-![[additive-attention-07-loop-until-end.png]]
+![additive attention 07 loop until end](attachments/additive-attention-07-loop-until-end.png)
 
 # 8. Steps 2 and 3 in numbers: the state moves the attention
 - Step 2: s1 (knows "Le") gives cat 0.75, so c2 is mostly cat and the decoder writes **chat**.
 - Step 3: s2 (knows "Le chat") gives black 0.80, so c3 is mostly black and the decoder writes **noir**.
 
-![[additive-attention-08-steps-2-and-3.png]]
+![additive attention 08 steps 2 and 3](attachments/additive-attention-08-steps-2-and-3.png)
 
 - French puts the adjective *after* the noun, so ==the **attention lines cross**==. ==A fixed word-by-word rule could never do this.==
 
-![[additive-attention-09-attention-crosses.png]]
+![additive attention 09 attention crosses](attachments/additive-attention-09-attention-crosses.png)
 
 # 9. The alignment (attention weights) matrix
 - **Rows** = the output (French) word being written, **columns** = the input (English) words. ==**Each row sums to 1.**==
@@ -181,14 +181,14 @@ $$s_i = \tanh\!\big(W_s\, s_{i-1} + W_y\, E[y_i] + W_c\, c_i\big)$$
 - This is ==**not self-attention**==. One sequence (French) attends to *another* (English), so in general ==the matrix is **rectangular**==. In self-attention a sentence attends to itself, so the matrix is square.
 - You'll keep seeing this matrix for as long as you work with Transformers.
 
-![[additive-attention-10-alignment-matrix.png]]
+![additive attention 10 alignment matrix](attachments/additive-attention-10-alignment-matrix.png)
 
 # 10. The paper: "Jointly Learning to Align and Translate"
 - *Neural Machine Translation by Jointly Learning to Align and Translate* (Bahdanau, Cho, Bengio, 2014). The weights are written $\alpha_{ij}$ (output word i, input word j).
 - "European Economic Area" → "zone économique européenne": French reverses the order, and the learned weights reverse with it, **off the diagonal**.
 - ==Nobody programmed the alignment. **It falls out of training**==, which is the "jointly learning to align" in the title.
 
-![[additive-attention-11-paper-heatmap.png]]
+![additive attention 11 paper heatmap](attachments/additive-attention-11-paper-heatmap.png)
 
 ---
 
@@ -205,7 +205,7 @@ $$\alpha_{ij} = \frac{\exp(e_{ij})}{\sum_k \exp(e_{ik})}$$
 - Softmax turns ==any list of scores into positive weights that sum to 1==, and big scores become big weights.
 - The pipeline ==**score → softmax → weighted average has not changed since 2014**==. Everything that changed since then is ==*how the score is computed*== (category 1).
 
-![[additive-attention-12-scores-to-weights.png]]
+![additive attention 12 scores to weights](attachments/additive-attention-12-scores-to-weights.png)
 
 > Note: the numbers on this slide are illustrative. The exact softmax of [2, 4, 1, 3] is ≈ [0.09, 0.64, 0.03, 0.24].
 
@@ -225,7 +225,7 @@ $$e_{ij} = v^\top \tanh\!\left(W_1\, s_{i-1} + W_2\, h_j\right)$$
 - **tanh:** adds non-linearity (range −1 to 1). Without it the whole thing would be linear.
 - **v (learned):** a dot product with v ==collapses the vector into **one scalar**==, which is the score.
 
-![[additive-attention-13-additive-score.png]]
+![additive attention 13 additive score](attachments/additive-attention-13-additive-score.png)
 
 - **Cost:** it's ==a whole extra network run once **per (output, input) pair**==, which means extra parameters and extra compute.
 

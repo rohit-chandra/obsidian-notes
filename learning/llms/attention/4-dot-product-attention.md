@@ -14,7 +14,7 @@ Previous: [[3-additive-attention]] · Map: [[1-the-attention-family]]
 - The score was $f(s, h)$, and Bahdanau's f was a small neural network (additive attention).
 - The recipe is fixed except ==**one box: f**==. This lecture swaps that box twice.
 
-![[dot-product-attention-01-recap-look-back.png]]
+![dot product attention 01 recap look back](attachments/dot-product-attention-01-recap-look-back.png)
 
 # 1. Where it sits on the map
 **Category 1 – Scoring**, still. Lecture 3 placed the first member (additive). This lecture adds the other two classical answers and ==closes the category==.
@@ -22,7 +22,7 @@ Previous: [[3-additive-attention]] · Map: [[1-the-attention-family]]
 - **Scaled dot-product attention:** *Attention Is All You Need*, 2017 (~260K citations). The same dot product divided by $\sqrt{d}$. It's ==the score inside Llama, DeepSeek, Kimi and every other transformer==.
 - Three parts: (1) the dot product, (2) the problem in high dimensions, (3) the fix.
 
-![[dot-product-attention-02-attention-map.png]]
+![dot product attention 02 attention map](attachments/dot-product-attention-02-attention-map.png)
 
 ---
 
@@ -41,7 +41,7 @@ $$\text{score}(q, k) = q \cdot k = \sum_{i=1}^{d} q_i\, k_i$$
 - ==**No learnable parameters**==, one multiplication. The two vectors meet through a *multiplication* rather than an addition, so it's also called ==**multiplicative attention**==.
 - **q and k notation:** q = query (the asker) and k = key (the thing being scored). They're defined properly in the self-attention lectures. For now, think of them as two token vectors (e.g. a decoder state and an encoder state) living in the **same** d-dimensional space.
 
-![[dot-product-attention-03-additive-vs-dot-product.png]]
+![dot product attention 03 additive vs dot product](attachments/dot-product-attention-03-additive-vs-dot-product.png)
 
 > Aside: the Luong paper actually listed three scores: *dot* ($s^\top h$), *general* ($s^\top W h$) and *concat*. The lecture focuses on the plain dot product.
 
@@ -62,7 +62,7 @@ $$\text{score}(q, k) = q \cdot k = \sum_{i=1}^{d} q_i\, k_i$$
 - **Why GPUs love it:** scoring every query against every key is ==a single matrix multiplication==, $S = Q K^\top$.
 - Lab demo: q = (1, 2) and k = (2, 1) give $q\cdot k = 1\cdot2 + 2\cdot1 = 4$. Rotate either vector and the score peaks when they line up.
 
-![[dot-product-attention-04-dot-product-similarity.png]]
+![dot product attention 04 dot product similarity](attachments/dot-product-attention-04-dot-product-similarity.png)
 
 ---
 
@@ -79,7 +79,7 @@ $$\text{score}(q, k) = q \cdot k = \sum_{i=1}^{d} q_i\, k_i$$
 > - Simulated check (100,000 random pairs): variance ≈ 64 at d = 64 and ≈ 514 at d = 512, matching d.
 > - Memory hook: a random walk of d steps ends up about $\sqrt{d}$ steps from home.
 
-![[dot-product-attention-05-scores-grow-sqrt-d.png]]
+![dot product attention 05 scores grow sqrt d](attachments/dot-product-attention-05-scores-grow-sqrt-d.png)
 
 # 5. Why big scores hurt: softmax saturation
 - ==Softmax only cares about **differences** between scores==: $\alpha_i = e^{z_i} / \sum_j e^{z_j}$. If you blow up every score by the same factor, a small gap becomes a huge gap after the exponential.
@@ -92,7 +92,7 @@ $$\text{score}(q, k) = q \cdot k = \sum_{i=1}^{d} q_i\, k_i$$
 > - Check: cat vs the has gap 4 − 2 = 2, ratio $e^2 \approx 7.4$ (0.64 / 0.09). After × 3 the gap is 6 and the ratio is $e^6 \approx 403$ (0.95 / 0.002).
 > - Memory hook: softmax is a *soft* max. Stretch the scores and it hardens into argmax.
 
-![[dot-product-attention-06-softmax-saturation.png]]
+![dot product attention 06 softmax saturation](attachments/dot-product-attention-06-softmax-saturation.png)
 
 > Note: the left panel's weights (0.13, 0.54, 0.06, 0.27) are off. The exact softmax of [2, 4, 1, 3] is ≈ [0.09, 0.64, 0.03, 0.24] (the lab shows this correctly). The right panel (0.95 / 0.05) is right.
 
@@ -125,11 +125,11 @@ Setup: one query (shape 1×d), two keys (2×d), so **two scores**. The code comp
 
 - **Lab, part 2:** set the scores the/cat/sat/down = 2, 4, 1, 3 and raise d. At d = 4 the weights are 0.09 / 0.64 / 0.03 / 0.24. At **d = 128** the raw scores are ~5.7× bigger (11.3, 22.6, 5.7, 17.0), and "cat" gets **1.00**.
 
-![[dot-product-attention-07-lab-saturated-d128.png]]
+![dot product attention 07 lab saturated d128](attachments/dot-product-attention-07-lab-saturated-d128.png)
 
 - Tick **divide by √d** and the scores softmax sees are the same at every d, so the soft mixture comes back.
 
-![[dot-product-attention-08-lab-scaled-d128.png]]
+![dot product attention 08 lab scaled d128](attachments/dot-product-attention-08-lab-scaled-d128.png)
 
 - ==The same argument applies to *any* softmax==: attention weights here, and next-token probabilities in the output layer.
 
@@ -168,7 +168,7 @@ $$\text{score}(q, k) = \frac{q \cdot k}{\sqrt{d}}$$
 
 - With this, the full modern recipe is: ==**scaled dot-product score → softmax → weighted average**==. What's still open is **who scores whom** (category 2).
 
-![[dot-product-attention-09-scaled-dot-product-fix.png]]
+![dot product attention 09 scaled dot product fix](attachments/dot-product-attention-09-scaled-dot-product-fix.png)
 
 # 9. Three mechanisms side by side
 
@@ -180,14 +180,14 @@ $$\text{score}(q, k) = \frac{q \cdot k}{\sqrt{d}}$$
 | Parameters | extra $W_1, W_2, v$ | none | none |
 | Note | invented attention | one matmul, GPU-friendly | stays healthy at any d; used everywhere |
 
-![[dot-product-attention-10-three-mechanisms.png]]
+![dot product attention 10 three mechanisms](attachments/dot-product-attention-10-three-mechanisms.png)
 
 # 10. Category 1 is filled in
 - Scoring now has its three classical members: additive (2014), dot product (2015), scaled dot product (2017).
 - The category ==**reopens in 2024**== with differential, gated and sigmoid attention (lecture 18).
 - From here on, ==almost every mechanism in the series uses the **scaled dot product** as its score==.
 
-![[dot-product-attention-11-category-1-filled.png]]
+![dot product attention 11 category 1 filled](attachments/dot-product-attention-11-category-1-filled.png)
 
 ---
 
@@ -223,7 +223,7 @@ $$\text{score}(q, k) = \frac{q \cdot k}{\sqrt{d}}$$
 
 **Next ([[5-simplified-self-attention]]):** so far one sequence attended to *another* (the translation looked at the source). Next, a sentence attends to **itself**: every word rebuilds itself as a mixture of the whole sentence, computed by hand for four words. Something to think about first: when a sentence looks at itself, who plays the asker and who gets asked?
 
-![[dot-product-attention-12-next-self-attention.png]]
+![dot product attention 12 next self attention](attachments/dot-product-attention-12-next-self-attention.png)
 
 # Resources:
 1. Video: https://www.youtube.com/watch?v=DDxMVJnjgps (Vizuara, The Attention Family, Lecture 4)

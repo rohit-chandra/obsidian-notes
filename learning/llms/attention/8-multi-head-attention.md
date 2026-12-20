@@ -13,14 +13,14 @@ Previous: [[7-causal-attention]] · Map: [[1-the-attention-family]]
 - **Attention dropout** (training only): drop weights with probability $p$ and scale the survivors by $1/(1-p)$.
 - Pipeline: project → score → scale by $\sqrt{d}$ → mask → softmax → dropout → multiply by V. That is ==**one** head. Today we run several.==
 
-![[multi-head-attention-01-lecture7-pipeline.png]]
+![multi head attention 01 lecture7 pipeline](attachments/multi-head-attention-01-lecture7-pipeline.png)
 
 # 1. Where it sits on the map
 **Category 3 – Heads and KV** (==how heads are arranged and how big the KV cache is==). MHA is the first member. MQA, GQA and MLA come later as other answers to the same question.
 - **Staircase, step 4 of 4:** simplified (L5) → trainable $W_q, W_k, W_v$ (L6) → causal (L7) → **multi-head (today)**. This completes GPT's attention block.
 - The goal is unchanged: ==**N input tokens in → N context vectors out**, at the same width as the input.==
 
-![[multi-head-attention-02-attention-map.png]]
+![multi head attention 02 attention map](attachments/multi-head-attention-02-attention-map.png)
 
 ---
 
@@ -33,14 +33,14 @@ Previous: [[7-causal-attention]] · Map: [[1-the-attention-family]]
 > [!example] In plain words
 > Ask one friend to summarise a film's plot, music and acting in a single sentence and you get mush. Ask three friends, one per topic, and then combine their answers. A single softmax row is that one sentence: weights that sum to 1 can't put 100% on "ball" *and* 100% on "catch". Separate heads each get their own 100% to spend.
 
-![[multi-head-attention-03-why-several-heads.png]]
+![multi head attention 03 why several heads](attachments/multi-head-attention-03-why-several-heads.png)
 
 # 3. The idea: heads in parallel, outputs side by side
 - Toy setup: X is **6×6** (6 tokens, 6 dims). Two heads, each projecting into **3** dims.
 - Head 1 ($W_{q1}, W_{k1}, W_{v1}$, each 6×3) gives $Z_1$ (6×3). Head 2 gives $Z_2$ (6×3).
 - So each token now has **2 context vectors** (one per head). ==Concatenate along the feature axis==: $[Z_1 \,|\, Z_2]$ = **6×6**, one 6-dim context vector per token again.
 
-![[multi-head-attention-04-heads-in-parallel.png]]
+![multi head attention 04 heads in parallel](attachments/multi-head-attention-04-heads-in-parallel.png)
 
 # 4. The missing step: mix with $W_{out}$
 - After concatenation, dims 1–3 of each row come only from head 1 and dims 4–6 only from head 2. The halves sit next to each other but ==**never interact**==, and the head order is an arbitrary label.
@@ -57,7 +57,7 @@ $$\text{MHA}(X) = \text{concat}(\text{head}_1,\dots,\text{head}_h)\,W_{out}$$
 > - Without $W_{out}$, the next layer would receive head blocks in a fixed, arbitrary order with no cross-talk.
 > - Hook: **many experts report, $W_{out}$ writes the joint summary.**
 
-![[multi-head-attention-05-w-out-mixing.png]]
+![multi head attention 05 w out mixing](attachments/multi-head-attention-05-w-out-mixing.png)
 
 # 5. The dimension rule
 - ==**number of heads × head_dim = width**==, so $\text{head\_dim} = d / h$.
@@ -78,14 +78,14 @@ $$\text{MHA}(X) = \text{concat}(\text{head}_1,\dots,\text{head}_h)\,W_{out}$$
 - Run the copies one after another and `torch.cat` the outputs along the last (feature) dim. Input (2, 6, 6) → each head (2, 6, 3) → concat (2, 6, 6).
 - Here ==`d_out` means the **QKV width of one head**==, not the block's output width. The batch is the same 6 tokens ("Dream big and work for it") stacked twice, so B = 2.
 
-![[multi-head-attention-06-loop-over-heads.png]]
+![multi head attention 06 loop over heads](attachments/multi-head-attention-06-loop-over-heads.png)
 
 # 7. Why the loop is slow
 - Timed in Colab for one forward pass: **2 heads ≈ 0.001 s, 400 heads ≈ 0.08 s, 4000 heads ≈ 0.9 s.**
 - ==Most of the time is **waiting**==: every separate call has a fixed overhead (Python, starting GPU work), and head 2 waits for head 1.
 - GPT-3 has 96 heads in each of 96 layers, so this does not scale. Fix: ==pack all heads into **one** large multiplication.==
 
-![[multi-head-attention-07-loop-timing.png]]
+![multi head attention 07 loop timing](attachments/multi-head-attention-07-loop-timing.png)
 
 > Note: these timings are machine-dependent. In the video run, 2 heads took ~0.003 s.
 
@@ -103,7 +103,7 @@ $$\text{MHA}(X) = \text{concat}(\text{head}_1,\dots,\text{head}_h)\,W_{out}$$
 > - `view` only changes how the same memory is indexed ("read these 6 numbers as 2 groups of 3"), so it is free.
 > - Hook: **glue the weights, then cut the result along the seam.**
 
-![[multi-head-attention-08-weight-split.png]]
+![multi head attention 08 weight split](attachments/multi-head-attention-08-weight-split.png)
 
 # 9. Why transpose(1, 2) before $QK^\top$
 - `Q @ K.T` ==multiplies only the **last two axes**. Every axis in front is treated as batch.==
@@ -113,7 +113,7 @@ $$\text{MHA}(X) = \text{concat}(\text{head}_1,\dots,\text{head}_h)\,W_{out}$$
 > [!example] In plain words
 > Matrix multiply is a machine that compares *rows of the second-to-last axis* with each other. Before the transpose, that axis is "heads", so it compares head 1 with head 2 inside one token, which means nothing. Swapping axes 1 and 2 moves "tokens" into that slot and pushes "heads" out front, where they act like extra batch items. Now each head compares tokens with tokens, separately.
 
-![[multi-head-attention-09-transpose-1-2.png]]
+![multi head attention 09 transpose 1 2](attachments/multi-head-attention-09-transpose-1-2.png)
 
 # 10. Every tensor shape, input to output
 1. Input X: (2, 6, 6) = (batch, tokens, width)
@@ -131,7 +131,7 @@ $$\text{MHA}(X) = \text{concat}(\text{head}_1,\dots,\text{head}_h)\,W_{out}$$
 > - The transpose before merging is needed so that each token's head slices sit next to each other in memory again (in code, `.contiguous()` before `view`).
 > - Hook: **(B, T, d) → (B, h, T, hd) → attend → (B, T, d).**
 
-![[multi-head-attention-10-all-shapes.png]]
+![multi head attention 10 all shapes](attachments/multi-head-attention-10-all-shapes.png)
 
 - In code, a boolean `torch.triu` mask (True above the diagonal) marks where −∞ goes.
 
@@ -139,9 +139,9 @@ $$\text{MHA}(X) = \text{concat}(\text{head}_1,\dots,\text{head}_h)\,W_{out}$$
 **==Project → split → attend → merge → mix.==** ==Heads act as part of the batch, so all attend at once.== $W_{out}$ (`out_proj`, $d_{out}\times d_{out}$) blends them. 6 dims in, 6 out, no Python loop.
 - The `MultiHeadAttention` class uses `W_query = Linear(d_in, d_out)`, **not** `(d_in, head_dim)`. ==Heads exist only through the view.== Its output matches the loop version exactly.
 
-![[multi-head-attention-11-five-step-recipe.png]]
+![multi head attention 11 five step recipe](attachments/multi-head-attention-11-five-step-recipe.png)
 
-![[multi-head-attention-12-summary-card.png]]
+![multi head attention 12 summary card](attachments/multi-head-attention-12-summary-card.png)
 
 ---
 
@@ -152,7 +152,7 @@ $$\text{MHA}(X) = \text{concat}(\text{head}_1,\dots,\text{head}_h)\,W_{out}$$
 > [!example] In plain words
 > Attention treats the sentence like a bag of name tags: each token compares itself with every other tag, but no tag says where it stands in the line. Swap two tokens and they simply swap outputs. (With the causal mask the row order does matter a little, since it decides who can see whom, but word-to-word scores still carry no position.)
 
-![[multi-head-attention-13-word-order.png]]
+![multi head attention 13 word order](attachments/multi-head-attention-13-word-order.png)
 
 ---
 

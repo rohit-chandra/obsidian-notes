@@ -21,7 +21,7 @@ Previous: [[6-qkv-self-attention]] · Map: [[1-the-attention-family]]
 
 - 5 input tokens in → 5 context vectors out.
 
-![[causal-attention-01-lecture6-recap.png]]
+![causal attention 01 lecture6 recap](attachments/causal-attention-01-lecture6-recap.png)
 
 > Note: in this recap diagram Q, K and V are drawn with 3 rows. With 5 tokens they should each have 5 rows (5×2), as the lecturer points out.
 
@@ -29,12 +29,12 @@ Previous: [[6-qkv-self-attention]] · Map: [[1-the-attention-family]]
 **Category 2 – Connectivity** (==who is *allowed* to attend to whom==). ==The scoring is unchanged from L6; only the permission changes.== "Everyone sees everyone" is BERT-style. "Everyone sees only the past" is GPT-style.
 - Connectivity comes back later (cross attention, axial attention, image/text models).
 
-![[causal-attention-02-attention-map.png]]
+![causal attention 02 attention map](attachments/causal-attention-02-attention-map.png)
 
 # 2. The staircase: step 3 of 4
 Simplified (L5) → trainable $W_q, W_k, W_v$ (L6) → **masked / causal (today)** → multi-head (next). Still a ==**single head**== today.
 
-![[causal-attention-03-staircase.png]]
+![causal attention 03 staircase](attachments/causal-attention-03-staircase.png)
 
 ---
 
@@ -47,7 +47,7 @@ Simplified (L5) → trainable $W_q, W_k, W_v$ (L6) → **masked / causal (today)
 > [!example] In plain words
 > It is like practising for an exam with the answer key taped to the next page. You score 100% in practice and then fail the real exam, where the next page is blank. The mask tears out the next page during practice, so training looks exactly like the real test.
 
-![[causal-attention-04-no-peeking.png]]
+![causal attention 04 no peeking](attachments/causal-attention-04-no-peeking.png)
 
 # 4. The rule is a triangle
 - We don't delete value vectors. We set the **attention weights** for future tokens to **0**, which has the same effect.
@@ -64,7 +64,7 @@ Simplified (L5) → trainable $W_q, W_k, W_v$ (L6) → **masked / causal (today)
 > - Rows must still sum to 1, because each row is still a weighted *average* of values. Only the set of allowed values shrinks.
 > - Hook: **row = reader, column = what it reads; you can't read pages to your right.**
 
-![[causal-attention-05-causal-triangle.png]]
+![causal attention 05 causal triangle](attachments/causal-attention-05-causal-triangle.png)
 
 ---
 
@@ -74,7 +74,7 @@ Simplified (L5) → trainable $W_q, W_k, W_v$ (L6) → **masked / causal (today)
 3. Divide each row by its new row sum, so the rows sum to 1 again.
 - It works, and the numbers come out right. The lecture's objection is that the softmax denominator $\sum_k e^{q_i\cdot k_k}$ was computed using the **future keys**: ==the future is calculated first and then thrown away.==
 
-![[causal-attention-06-zero-then-renormalize.png]]
+![causal attention 06 zero then renormalize](attachments/causal-attention-06-zero-then-renormalize.png)
 
 > Note: after renormalizing, the full-row denominator cancels out. The result is $e^{x_j}/\sum_{k\le i} e^{x_k}$, which is exactly what the −∞ route gives (checked in Python). So no future information survives in the final weights. The real costs are wasted exponentials and a second pass over the matrix.
 
@@ -102,7 +102,7 @@ $$\text{CausalAttn}(Q,K,V) = \text{softmax}\!\left(\frac{\text{mask}(QK^\top)}{\
 > [!example] In plain words
 > Scores [2, 3, 5] unmasked give weights ≈ [0.04, 0.11, 0.84], so the future word would grab most of the attention. Masking with 0 instead, [2, 0, 0], would still hand about 11% to each future word. Only [2, −∞, −∞] gives [1, 0, 0]: the future words are not just quiet, they are absent.
 
-![[causal-attention-07-minus-inf-before-softmax.png]]
+![causal attention 07 minus inf before softmax](attachments/causal-attention-07-minus-inf-before-softmax.png)
 
 # 7. One-line implementation
 ```python
@@ -129,7 +129,7 @@ w = torch.softmax(scores.masked_fill(mask, -torch.inf) / d_k**0.5, dim=-1)
 > [!example] In plain words
 > Think of a student who always asks the same friend for help. If that friend is randomly "absent" on some days, the student learns to ask others too. Attention dropout randomly hides some links (e.g. "work → big") so each token learns to gather context from several words, not one favourite.
 
-![[causal-attention-08-attention-dropout.png]]
+![causal attention 08 attention dropout](attachments/causal-attention-08-attention-dropout.png)
 
 # 10. Why survivors are scaled by 1/(1−p)
 - Follow work → big = 0.27 at $p = 0.5$. Half the time it is 0, half the time it is 0.54, so on average it is $(0 + 0.54)/2 = 0.27$. That is exactly what inference sees with dropout off.
@@ -143,7 +143,7 @@ w = torch.softmax(scores.masked_fill(mask, -torch.inf) / d_k**0.5, dim=-1)
 > - Rescaling in training (not at inference) means inference code needs no change at all. This is "inverted dropout".
 > - Hook: **fewer survivors, louder survivors, same average.**
 
-![[causal-attention-09-dropout-rescale.png]]
+![causal attention 09 dropout rescale](attachments/causal-attention-09-dropout-rescale.png)
 
 # 11. The complete causal pipeline
 **X → (Wq, Wk, Wv) → Q, K, V → scores $QK^\top$ → ÷√d → mask (−∞ above the diagonal) → softmax → dropout (training only) → × V → Z.**
@@ -154,7 +154,7 @@ w = torch.softmax(scores.masked_fill(mask, -torch.inf) / d_k**0.5, dim=-1)
 > - Mask must come before softmax (so −∞ becomes 0), and dropout after softmax (so it acts on weights, not scores).
 > - Hook: **"Project, Score, Scale, Mask, Softmax, Drop, Mix."**
 
-![[causal-attention-10-causal-pipeline.png]]
+![causal attention 10 causal pipeline](attachments/causal-attention-10-causal-pipeline.png)
 
 ---
 
@@ -172,7 +172,7 @@ w = torch.softmax(scores.masked_fill(mask, -torch.inf) / d_k**0.5, dim=-1)
 > [!example] In plain words
 > A buffer is like a ruler packed in the model's toolbox: it travels with the model (to the GPU, into the saved file), but the optimizer never tries to bend it. The mask is fixed geometry, not something to learn, so it belongs there rather than in `nn.Parameter`.
 
-![[causal-attention-11-summary-card.png]]
+![causal attention 11 summary card](attachments/causal-attention-11-summary-card.png)
 
 ---
 

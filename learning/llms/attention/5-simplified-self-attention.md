@@ -15,14 +15,14 @@ Previous: [[4-dot-product-attention]] · Map: [[1-the-attention-family]]
 # 1. Where it sits on the map
 **Category 1 (Scoring)** is finished (lectures 3–4). Today opens ==**Category 2: Connectivity**==, which asks ==*which tokens may attend to which*==. The first answer, and the most important one: the sequence attends to itself.
 
-![[simplified-self-attention-01-attention-map.png]]
+![simplified self attention 01 attention map](attachments/simplified-self-attention-01-attention-map.png)
 
 # 2. Today's mechanism and the road ahead
 - **Simplified self-attention:** score every word against its own sentence with a raw dot product, softmax, then mix. ==Nothing is learned==, so it's all computable by hand.
 - Real self-attention projects x into a **query, key, value** with trained matrices. Here ==q = k = v = x== (Q/K/V come next lecture).
 - Each lecture adds one idea: simplified → trainable $W_q, W_k, W_v$ → masked (causal) → multi-head.
 
-![[simplified-self-attention-02-staircase.png]]
+![simplified self attention 02 staircase](attachments/simplified-self-attention-02-staircase.png)
 
 - **Why learn a version no one uses?** ==It *is* self-attention minus one ingredient==. Once you can do it by hand, adding the trainable matrices is a small step.
 
@@ -32,7 +32,7 @@ Previous: [[4-dot-product-attention]] · Map: [[1-the-attention-family]]
 - Bahdanau: rows = output (French) tokens, columns = input (English) tokens. Two sequences of different lengths give a **rectangular** matrix (really cross-attention, covered later).
 - Self-attention: rows and columns are the **same sentence**, so ==the matrix is **square**==. ==Each row sums to 1== (e.g. 0.6 + 0.2 + 0.2).
 
-![[simplified-self-attention-03-matrix-becomes-square.png]]
+![simplified self attention 03 matrix becomes square](attachments/simplified-self-attention-03-matrix-becomes-square.png)
 
 # 4. Why bother: a fixed embedding can't know its sentence
 - "The cat drank the milk because **it** was thirsty" → *it* = cat. "...because **it** was sweet" → *it* = milk.
@@ -41,14 +41,14 @@ Previous: [[4-dot-product-attention]] · Map: [[1-the-attention-family]]
 > [!example] In plain words
 > An embedding is a dictionary entry: "it = a pronoun for some thing", printed once and reused everywhere. Self-attention is reading the entry *in the sentence*: you glance at the nearby words and update what "it" means here. The dictionary entry x(it) never changes; the in-context reading z(it) does.
 
-![[simplified-self-attention-04-fixed-embedding-of-it.png]]
+![simplified self attention 04 fixed embedding of it](attachments/simplified-self-attention-04-fixed-embedding-of-it.png)
 
 # 5. The goal: turn x into z
 - Notation: **x(i)** is the input embedding of word i, and **z(i)** is its ==**context vector**==.
 - Running sentence: *"Dream big and work for it"* (6 words). Follow **"big"**: x(2) is "big" on its own, and z(2) is "big" after absorbing the sentence. ==z(2) is a weighted mix of all six embeddings==.
 - The only question: ==**how much attention should "big" pay to each word?**==
 
-![[simplified-self-attention-05-goal-x-to-z.png]]
+![simplified self attention 05 goal x to z](attachments/simplified-self-attention-05-goal-x-to-z.png)
 
 ---
 
@@ -62,7 +62,7 @@ Previous: [[4-dot-product-attention]] · Map: [[1-the-attention-family]]
 - Stacked, the sentence is a **6×3 matrix X** (real models: 768+ dims, same method). Embeddings are taken as given, like a word2vec lookup table.
 - **Geometry first:** Dream, big, work point one way (content words); *and*, *for* cluster elsewhere (connectors); *it* points off alone. Like fruits vs animals in semantic space, ==direction **and** length carry meaning==.
 
-![[simplified-self-attention-06-vectors-in-space.png]]
+![simplified self attention 06 vectors in space](attachments/simplified-self-attention-06-vectors-in-space.png)
 
 # 7. Step 1, Score: dot products of "big" with every word
 - One score per token, so 6 scores: $\omega_{2j} = x^{(2)} \cdot x^{(j)}$. ==The first index is the asker== (big = 2), the second is the word being looked at.
@@ -75,7 +75,7 @@ Previous: [[4-dot-product-attention]] · Map: [[1-the-attention-family]]
 > - Two indices because every word asks its own question: $\omega_{ij}$ fills a 6×6 grid, and row 2 belongs to big.
 > - Memory hook: **ω = raw match, α = share of attention, z = the mix.**
 
-![[simplified-self-attention-07-big-dot-products.png]]
+![simplified self attention 07 big dot products](attachments/simplified-self-attention-07-big-dot-products.png)
 
 # 8. The answer: a dot product rewards length too
 $$x^{(2)} \cdot x^{(4)} = \lVert x^{(2)}\rVert\,\lVert x^{(4)}\rVert \cos\theta$$
@@ -90,7 +90,7 @@ $$x^{(2)} \cdot x^{(4)} = \lVert x^{(2)}\rVert\,\lVert x^{(4)}\rVert \cos\theta$
 - big·big = 0.95² ≈ 0.91. But "work" is longer and points almost the same way as big (θ ≈ 6.5°), so its product is bigger.
 - ==Raw dot products mix **direction with magnitude**==. That is one more reason we don't use raw scores directly.
 
-![[simplified-self-attention-08-vector-lengths.png]]
+![simplified self attention 08 vector lengths](attachments/simplified-self-attention-08-vector-lengths.png)
 
 # 9. Step 2, Normalize: why softmax and not divide-by-sum
 - **Scores ω** can be any size, even negative. ==**Weights α** must be positive and sum to 1==.
@@ -100,7 +100,7 @@ $$x^{(2)} \cdot x^{(4)} = \lVert x^{(2)}\rVert\,\lVert x^{(4)}\rVert \cos\theta$
 > [!example] In plain words
 > Take two scores, 3 and −1. Divide-by-sum gives 3/2 = 1.5 and −1/2 = −0.5: a word with "−50% attention", which means nothing as a mixing weight. Softmax gives ≈ 0.98 and 0.02: both positive, summing to 1, with the better match clearly ahead.
 
-![[simplified-self-attention-09-divide-vs-softmax.png]]
+![simplified self attention 09 divide vs softmax](attachments/simplified-self-attention-09-divide-vs-softmax.png)
 
 - **Weights of "big":** $\alpha_{2j} = \text{softmax}_j(\omega_{2j})$ = **0.16, 0.18, 0.13, 0.21, 0.17, 0.15** (sum = 1). "work" still leads.
 - ==The distribution is **very flat** because nothing was trained==. Trainable weights are what will make it sharper.
@@ -124,7 +124,7 @@ $$z^{(2)} = \sum_{j=1}^{6} \alpha_{2j}\,x^{(j)} = 0.16x^{(1)} + 0.18x^{(2)} + 0.
 - These are the same three moves as in lecture 3: ==**score → softmax → weighted average**==. This time the sentence does it to itself.
 - Any other word works the same way. For "Dream": compute ω₁₁…ω₁₆, softmax them to get α₁₁…α₁₆, then z(1) = Σ α₁ⱼ x(j).
 
-![[simplified-self-attention-10-context-vector-of-big.png]]
+![simplified self attention 10 context vector of big](attachments/simplified-self-attention-10-context-vector-of-big.png)
 
 ---
 
@@ -142,7 +142,7 @@ $$Z = \text{softmax}_{\text{row}}\!\left(X X^\top\right) X$$
 - $A X$: (6×6)(6×3) = **6×3**, the six context vectors z(1)…z(6). ==The output has the same shape as the input==.
 - This is the "Attention Is All You Need" formula $\text{softmax}(QK^\top/\sqrt{d_k})\,V$ ==with Q = K = V = X==.
 
-![[simplified-self-attention-11-matrix-form.png]]
+![simplified self attention 11 matrix form](attachments/simplified-self-attention-11-matrix-form.png)
 
 > Note: the speaker writes the formula with $/\sqrt{d}$ (here $\sqrt{3}$), but the slides, the code and every number shown use **unscaled** $XX^\top$. With the scaling, big's weights would be flatter still (≈ 0.165, 0.175, 0.147, 0.189, 0.170, 0.155).
 
@@ -154,13 +154,13 @@ $$Z = \text{softmax}_{\text{row}}\!\left(X X^\top\right) X$$
 > [!example] In plain words
 > Both rows contain the same number, $e^{0.80}$, but each divides it by its own row total. big has stronger matches overall (e.g. 1.04 with work, 0.91 with itself), so its total is larger and the same 0.80 earns a smaller share (0.162). Dream's row is less crowded, so the same score earns more (0.174). Like the same tip being a bigger or smaller share depending on how big the bill is.
 
-![[simplified-self-attention-12-full-weight-matrix.png]]
+![simplified self attention 12 full weight matrix](attachments/simplified-self-attention-12-full-weight-matrix.png)
 
 # 13. The payoff: the word moves toward its context
 - Plotted together, z(2) points ≈ 13° away from x(2): ==the sentence has pulled on it==.
 - Likewise x(it) is identical in the cat/milk sentences, but ==z(it) differs because the context differs==. Context vectors are what drive next-token prediction.
 
-![[simplified-self-attention-13-big-rotates-toward-context.png]]
+![simplified self attention 13 big rotates toward context](attachments/simplified-self-attention-13-big-rotates-toward-context.png)
 
 > Note: the slide says z(2) rotated toward "work" and "Dream". In the actual numbers z(2) moves slightly toward Dream (21.4° → 20.1°) but slightly *away* from work (6.5° → 9.1°). Its biggest moves are toward "and" (47.6° → 36.2°) and "it" (36.5° → 29.7°). With weights this flat, z(2) ends up close to the sentence's average direction.
 

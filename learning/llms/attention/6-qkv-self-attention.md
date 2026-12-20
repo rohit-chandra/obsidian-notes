@@ -16,12 +16,12 @@ Previous: [[5-simplified-self-attention]] · Map: [[1-the-attention-family]]
 # 1. Where it sits on the map
 Still **Category 2: Connectivity** (every token may attend to every token). Today the category 1 score (scaled dot product, L4) and category 2 (a sequence attends to itself, L5) combine into ==the mechanism real Transformers use==.
 
-![[qkv-self-attention-01-attention-map.png]]
+![qkv self attention 01 attention map](attachments/qkv-self-attention-01-attention-map.png)
 
 # 2. The staircase: step 2 of 4
 Simplified (L5) → **trainable $W_q, W_k, W_v$ (today)** → masked/causal (L7) → multi-head. One new idea per step, and ==today's idea is what makes attention learnable==.
 
-![[qkv-self-attention-02-staircase.png]]
+![qkv self attention 02 staircase](attachments/qkv-self-attention-02-staircase.png)
 
 ---
 
@@ -31,7 +31,7 @@ Simplified (L5) → **trainable $W_q, W_k, W_v$ (today)** → masked/causal (L7)
 - Toy 3-D embeddings: it = [0.5, 0.5, 0.1], dog = [0.9, 0.1, 0.1], ball = [0.1, 0.9, 0.1].
 - it · dog = 0.51 and it · ball = 0.51: a ==**tie**==, though the second *it* should prefer ball.
 
-![[qkv-self-attention-03-problem-sentence.png]]
+![qkv self attention 03 problem sentence](attachments/qkv-self-attention-03-problem-sentence.png)
 
 # 4. The smallest fix: one learned key matrix
 - Terms: the **query** is the token doing the attending (*it*); the **key** is the token being attended to (dog, ball).
@@ -47,7 +47,7 @@ Simplified (L5) → **trainable $W_q, W_k, W_v$ (today)** → masked/causal (L7)
 > - Why learnable matters: the loss decides which dimensions to stretch, shrink or mix. A raw $x \cdot x$ has no knob for the loss to turn.
 > - Memory hook: $W_k$ is a pair of glasses the keys put on before being compared.
 
-![[qkv-self-attention-04-wk-breaks-the-tie.png]]
+![qkv self attention 04 wk breaks the tie](attachments/qkv-self-attention-04-wk-breaks-the-tie.png)
 
 # 5. Three matrices, three roles
 Generalize: the query may need transforming too, and so may the content that gets mixed. Each embedding x gets three projections:
@@ -66,7 +66,7 @@ Generalize: the query may need transforming too, and so may the content that get
 > [!example] In plain words
 > Think of a library search. The **query** is what you type ("books about dogs"). Each book's **key** is its catalogue label, used only to decide whether it matches. Its **value** is the book itself, what you actually take home. Keeping the label separate from the contents lets the model learn "how to be found" and "what to deliver" independently, which raw embeddings (one vector for all three jobs) could not.
 
-![[qkv-self-attention-05-three-matrices-three-roles.png]]
+![qkv self attention 05 three matrices three roles](attachments/qkv-self-attention-05-three-matrices-three-roles.png)
 
 # 6. The real intuition: same recipe, transformed ingredients
 - L5: score $= x_i \cdot x_j$, output $= \sum_j w_{ij}\,x_j$. All in raw embedding space.
@@ -79,14 +79,14 @@ Generalize: the query may need transforming too, and so may the content that get
 > - $v_j$ replaces $x_j$: what gets averaged lives in a separate learned "content space".
 > - Memory hook: lecture 5's skeleton stays; the ingredients just go through a learned filter first.
 
-![[qkv-self-attention-06-same-recipe-transformed.png]]
+![qkv self attention 06 same recipe transformed](attachments/qkv-self-attention-06-same-recipe-transformed.png)
 
 ---
 
 # 7. Worked example: setup
 *"The dog chased the ball"*: X is 5×3, each W is 3×2, so the projections are 2-D and **d = 2**. The W values are ==one frozen snapshot of what training would update==.
 
-![[qkv-self-attention-07-setup-x-and-w.png]]
+![qkv self attention 07 setup x and w](attachments/qkv-self-attention-07-setup-x-and-w.png)
 
 # 8. Step 1: project
 $Q = XW_q,\; K = XW_k,\; V = XW_v$, each (5×3)(3×2) = 5×2: five queries, five keys, five values.
@@ -107,7 +107,7 @@ $Q = XW_q,\; K = XW_k,\; V = XW_v$, each (5×3)(3×2) = 5×2: five queries, five
 
 - Pen check: q(The) = 0.5·[0.6, 0.2] + 1.2·[0.1, 0.7] + 0.8·[0.5, 0.4] = [0.82, 1.26].
 
-![[qkv-self-attention-08-project-to-qkv.png]]
+![qkv self attention 08 project to qkv](attachments/qkv-self-attention-08-project-to-qkv.png)
 
 > Note: the diagram draws Q, K, V with 4 rows; they should have 5 (the lecturer points this out).
 
@@ -117,7 +117,7 @@ $Q = XW_q,\; K = XW_k,\; V = XW_v$, each (5×3)(3×2) = 5×2: five queries, five
 - =="ball" attends most to itself, then to "chased"== (the verb acting on it). ==That pattern comes from the W matrices==, and training can sharpen it.
 - For another token (e.g. z3), swap in its query ($q_3$) and repeat.
 
-![[qkv-self-attention-09-ball-score-scale-softmax.png]]
+![qkv self attention 09 ball score scale softmax](attachments/qkv-self-attention-09-ball-score-scale-softmax.png)
 
 # 10. Step 3: mix the values
 $$z_{\text{ball}} = 0.17\,v_1 + 0.16\,v_2 + 0.25\,v_3 + 0.10\,v_4 + 0.31\,v_5 = [1.37,\ 0.96]$$
@@ -132,7 +132,7 @@ $$z_{\text{ball}} = 0.17\,v_1 + 0.16\,v_2 + 0.25\,v_3 + 0.10\,v_4 + 0.31\,v_5 = 
 - Easy-to-miss change from L5: ==the weights mix **value vectors**, not raw embeddings==. ==What a word passes on is also learned==.
 - z(ball) is **2-D** (it lives in value space), while x(ball) was 3-D.
 
-![[qkv-self-attention-10-mix-the-values.png]]
+![qkv self attention 10 mix the values](attachments/qkv-self-attention-10-mix-the-values.png)
 
 ---
 
@@ -147,7 +147,7 @@ $$z_{\text{ball}} = 0.17\,v_1 + 0.16\,v_2 + 0.25\,v_3 + 0.10\,v_4 + 0.31\,v_5 = 
 > - Softmax only sees gaps between scores. Big scores come with big gaps: the gap of 5 in [500, 505] gives a ratio of $e^5 \approx 148$, versus $e^1 \approx 2.7$ for [5, 6].
 > - Memory hook: √d is the score's standard deviation, so dividing by it **standardizes** the scores.
 
-![[qkv-self-attention-11-sqrt-d-variance.png]]
+![qkv self attention 11 sqrt d variance](attachments/qkv-self-attention-11-sqrt-d-variance.png)
 
 > Note: the video says "lecture 3" for the √d derivation. It's in [[4-dot-product-attention]].
 
@@ -170,7 +170,7 @@ $$\text{Attention}(Q, K, V) = \text{softmax}\!\left(\frac{QK^\top}{\sqrt{d}}\rig
 # 13. The whole machine
 X (5×3) → Q, K, V (5×2) → scores (5×5) → ÷ √d, softmax per row → weights × V → ==**Z (5×2)**, one context vector per word==.
 
-![[qkv-self-attention-12-whole-machine.png]]
+![qkv self attention 12 whole machine](attachments/qkv-self-attention-12-whole-machine.png)
 
 # 14. Code: Colab walkthrough and PyTorch class
 - **Tie demo:** `torch.diag` builds the diagonal $W_k$. The raw scores tie at 0.51; with transformed keys they become 0.56 vs 0.96.

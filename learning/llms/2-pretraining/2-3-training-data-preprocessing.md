@@ -1,6 +1,6 @@
 - Once we have collected or procured data to train LLM, we need to filter and clean the data by running it through a preprocessing pipeline. Data preprocessing is the most unglamorous and underappreciated part of the LLM training pipeline, yet perhaps the most important. Based on my experience, spending more effort and resources during this phase can lead to significant downstream performance gains.
 
- ![[Pasted image 20260816102735.png]]
+ ![pasted image 20260816102735](attachments/pasted-image-20260816102735.png)
 Fig: Data collection and preprocessing pipeline
 
 ## Data Filtering and Cleaning 

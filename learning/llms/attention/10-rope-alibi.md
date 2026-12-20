@@ -17,11 +17,11 @@ Previous: [[9-position-embeddings]] · Map: [[1-the-attention-family]]
 # 1. Where it sits on the map
 Still **category 6: Position** (how attention knows order, and how the context is made longer). Today covers ==the methods modern LLMs actually use==. Next lecture moves to category 3 (KV cache).
 
-![[rope-alibi-01-attention-map.png]]
+![rope alibi 01 attention map](attachments/rope-alibi-01-attention-map.png)
 
 - **RoPE** (2021): Llama, Mistral, Qwen2.5, Gemma, DeepSeek-V3. **ALiBi** (2021): only BLOOM, MPT, but ==worth knowing for its simplicity==. **Context extension** (PI, NTK, YaRN, 2023): trained on 4K–8K, used at 128K.
 
-![[rope-alibi-02-three-mechanisms.png]]
+![rope alibi 02 three mechanisms](attachments/rope-alibi-02-three-mechanisms.png)
 
 ---
 
@@ -31,7 +31,7 @@ Still **category 6: Position** (how attention knows order, and how the context i
 - ==v is never rotated==. Position matters only for *how much* to attend (the q·k score). The context vector is still a weighted sum of plain values.
 - Every head applies the rotation to its own q and k.
 
-![[rope-alibi-03-where-position-enters.png]]
+![rope alibi 03 where position enters](attachments/rope-alibi-03-where-position-enters.png)
 
 # 3. One pair of numbers: rotate by m × θ
 - Take a 2-D query q = (1.0, 0.5) and θ = 30°. At position m it is ==turned by m × θ==: m = 0 → 0° (1.00, 0.50); m = 1 → 30° (0.62, 0.93); m = 2 → 60° (0.07, 1.12); m = 3 → 90° (−0.50, 1.00). At m = 12 it has done a full turn.
@@ -45,7 +45,7 @@ $$R(\alpha) = \begin{pmatrix} \cos\alpha & -\sin\alpha \\ \sin\alpha & \cos\alph
 > - Rotation is orthogonal ($R^\top R = I$), so lengths are preserved. That's why RoPE doesn't distort the "content" magnitude of q or k.
 > - Memory hook: **position = how far the hand has turned**.
 
-![[rope-alibi-04-one-pair-rotation.png]]
+![rope alibi 04 one pair rotation](attachments/rope-alibi-04-one-pair-rotation.png)
 
 # 4. The key property: same distance → same score
 - q = (1.0, 0.5), k = (0.8, 0.2), θ = 30°.
@@ -53,7 +53,7 @@ $$R(\alpha) = \begin{pmatrix} \cos\alpha & -\sin\alpha \\ \sin\alpha & \cos\alph
 - Query at 2, key at 5 (distance 3): the angle between them grows, so the score drops to **0.200**.
 - ==Absolute positions vanish, only the gap survives==. So RoPE is a **relative** position method, delivered through an absolute rotation.
 
-![[rope-alibi-05-same-distance-same-score.png]]
+![rope alibi 05 same distance same score](attachments/rope-alibi-05-same-distance-same-score.png)
 
 # 5. Why only n − m survives
 
@@ -67,7 +67,7 @@ $$q_m^\top k_n = \big(R(m\theta)q\big)^\top R(n\theta)k = q^\top R(m\theta)^\top
 
 - ==Position enters only through the relative angle==, inside the same $QK^\top$ cell from lecture 6.
 
-![[rope-alibi-06-why-only-distance-survives.png]]
+![rope alibi 06 why only distance survives](attachments/rope-alibi-06-why-only-distance-survives.png)
 
 # 6. Many pairs, each at its own speed
 - Real q, k have d dimensions. Split them into ==d/2 pairs== (d0,d1), (d2,d3), … and rotate **each pair in its own 2-D plane**. If d is odd, the leftover dimension isn't rotated.
@@ -84,7 +84,7 @@ $$\theta_i = \text{base}^{-2i/d}, \quad \text{base} = 10000, \qquad \text{angle 
 
 - Llama (head dim 128): ==64 pairs, from one turn every 6.3 tokens to one every ~54,400==. A larger base (Llama 3: 500,000) makes the slow pairs slower still.
 
-![[rope-alibi-07-many-pairs-own-speed.png]]
+![rope alibi 07 many pairs own speed](attachments/rope-alibi-07-many-pairs-own-speed.png)
 
 > [!example] In plain words
 > Think of a clock with 64 hands at different speeds. To compare two tokens you read **how far each hand moved between them**, which is the same for any two tokens 3 apart. Fast hands separate "next word" from "two words later", and slow hands separate "same paragraph" from "ten pages ago".
@@ -103,7 +103,7 @@ $$\text{score}(i, j) = q_i \cdot k_j - \text{slope}_h \times (i - j), \qquad \te
 > - It's L9's T5/Shaw "bias per distance" with the learned table replaced by a straight line.
 > - Memory hook: **every step back costs you slope points**.
 
-![[rope-alibi-08-alibi-bias-matrix.png]]
+![rope alibi 08 alibi bias matrix](attachments/rope-alibi-08-alibi-bias-matrix.png)
 
 > Note: in the video the lecturer says i − j is always negative. It's always **≥ 0** (keys sit behind the query). The **bias** −slope × (i − j) is what's always ≤ 0.
 
@@ -113,7 +113,7 @@ $$\text{score}(i, j) = q_i \cdot k_j - \text{slope}_h \times (i - j), \qquad \te
 - **Head 8 (1/256):** 0.165 … 0.168, almost flat. ==A gentle slope makes a global head==.
 - ALiBi hard-codes ==a spectrum of attention ranges across heads== (a recency bias).
 
-![[rope-alibi-09-alibi-effect-on-weights.png]]
+![rope alibi 09 alibi effect on weights](attachments/rope-alibi-09-alibi-effect-on-weights.png)
 
 ---
 
@@ -122,7 +122,7 @@ $$\text{score}(i, j) = q_i \cdot k_j - \text{slope}_h \times (i - j), \qquad \te
 - **Fastest pair** (θ = 1): about 652 full turns inside 4,096 positions, so ==every angle was seen==. No problem.
 - **Slowest pair** (θ ≈ 0.000115, one turn per ~54,410 tokens): reaches only 0.47 rad by 4,096 but 1.89 rad at 16,384. ==Those angles were never seen in training==, so attention behaves unpredictably (out of distribution).
 
-![[rope-alibi-10-why-long-context-fails.png]]
+![rope alibi 10 why long context fails](attachments/rope-alibi-10-why-long-context-fails.png)
 
 # 10. Fix 1: Position Interpolation (PI, Chen et al., Meta, 2023)
 
@@ -134,7 +134,7 @@ $$m' = \frac{m}{s}, \qquad s = \frac{L_{\text{new}}}{L_{\text{train}}} = \frac{1
 > - The cost: neighbours 100 and 101 become 25 and 25.25, only 0.25 apart. For the fastest pair the neighbour angle drops from 1 rad to 0.25 rad, a gap the model never saw, so ==nearby tokens get harder to tell apart==.
 > - Memory hook: **zoom out the whole ruler, and the fine ticks blur**.
 
-![[rope-alibi-11-position-interpolation.png]]
+![rope alibi 11 position interpolation](attachments/rope-alibi-11-position-interpolation.png)
 
 # 11. Fix 2: NTK-aware scaling and YaRN (2023)
 - Idea: ==fast pairs were fine all along, so don't touch them; only the slow pairs need stretching==.
@@ -150,7 +150,7 @@ $$\text{base}' = \text{base}\cdot s^{\,d/(d-2)} = 10000 \cdot 4^{128/126} \appro
 - **YaRN** (Yet another RoPE extensioN; Peng, Quesnelle, Fan, Shippole, ICLR 2024): piecewise per pair. ==Pairs that turned many times in training stay unchanged==, pairs that turned less than once get the full × 1/s, with a ramp in between. It also rescales the attention logits a little (a temperature), and needs only a short fine-tune.
 - ==Qwen2.5 and DeepSeek-V3 reach 128K with YaRN==. Llama 3.1 uses its own frequency-based scaling, Code Llama a larger base.
 
-![[rope-alibi-12-ntk-yarn-slow-pairs.png]]
+![rope alibi 12 ntk yarn slow pairs](attachments/rope-alibi-12-ntk-yarn-slow-pairs.png)
 
 > Note: in the video, NTK/YaRN are described as "leave the first positions alone, compress the later positions". The slide is the correct version: the scaling is **per frequency pair** (dimension), and every position is treated the same way.
 
@@ -164,7 +164,7 @@ $$\text{base}' = \text{base}\cdot s^{\,d/(d-2)} = 10000 \cdot 4^{128/126} \appro
 | Qwen2.5 | RoPE | 1,000,000 | 32,768 | 128K, YaRN |
 | DeepSeek-V3 | RoPE (in MLA) | 10,000 | 4,096 | 128K, YaRN |
 
-![[rope-alibi-13-real-models-table.png]]
+![rope alibi 13 real models table](attachments/rope-alibi-13-real-models-table.png)
 
 ---
 

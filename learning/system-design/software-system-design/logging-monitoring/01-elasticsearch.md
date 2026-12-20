@@ -1,6 +1,6 @@
 ## **Theory**
 
-![[Pasted image 20260718195557.jpg]]
+![pasted image 20260718195557](attachments/pasted-image-20260718195557.jpg)
 
 1. ==Documents==  
    - Individual units of data that you're searching over. 

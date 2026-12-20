@@ -11,7 +11,7 @@ Previous: [[8-multi-head-attention]] · Map: [[1-the-attention-family]]
 # 0. Where it sits on the map
 **Category 6 – Position** (==how attention knows token order==, and how far context can stretch). This lecture: four classic methods. Lecture 10: RoPE, ALiBi and longer context.
 
-![[position-embeddings-01-attention-map.png]]
+![position embeddings 01 attention map](attachments/position-embeddings-01-attention-map.png)
 
 ---
 
@@ -24,7 +24,7 @@ Previous: [[8-multi-head-attention]] · Map: [[1-the-attention-family]]
 > - $q_2 \cdot k_4$ and $q_4 \cdot k_2$ are equal because "dogs" has the same query vector wherever it sits, and "animals" the same key vector. The index is just a seat number the maths never reads.
 > - Hook: **attention sees *who* is in the room, not *where* they sit.**
 
-![[position-embeddings-02-same-output-no-position.png]]
+![position embeddings 02 same output no position](attachments/position-embeddings-02-same-output-no-position.png)
 
 # 2. The fix: give every position its own vector
 - ==**input = token embedding + position vector.**== The position vector lives in the same space as the token embedding (same size, e.g. 768), so they can be added element by element.
@@ -43,7 +43,7 @@ Previous: [[8-multi-head-attention]] · Map: [[1-the-attention-family]]
 > [!example] In plain words
 > Picture words as towns spread across a flat map, and position as altitude. Lifting "dogs" 3 km into the air moves it a lot, but it is still right above the town of "dogs", not above "cats". Word and position use different directions, so they don't get confused.
 
-![[position-embeddings-03-dogs-stays-dogs.png]]
+![position embeddings 03 dogs stays dogs](attachments/position-embeddings-03-dogs-stays-dogs.png)
 
 # 4. Where can position enter?
 | Where | What is added | Method |
@@ -55,7 +55,7 @@ Previous: [[8-multi-head-attention]] · Map: [[1-the-attention-family]]
 
 - ==Anything added to a vector must be a vector. Anything added to the dot product must be a single number.==
 
-![[position-embeddings-04-where-position-enters.png]]
+![position embeddings 04 where position enters](attachments/position-embeddings-04-where-position-enters.png)
 
 ---
 
@@ -64,11 +64,11 @@ Previous: [[8-multi-head-attention]] · Map: [[1-the-attention-family]]
 - Why 1,024 rows? ==One row per **position in the context window**, not per token==, and GPT-2 reads at most 1,024 tokens.
 - "dogs" at position 3 → row "dogs" + row 3, added element-wise → the 768-number input.
 
-![[position-embeddings-05-gpt2-learned-table.png]]
+![position embeddings 05 gpt2 learned table](attachments/position-embeddings-05-gpt2-learned-table.png)
 
 - **Limitation:** ==there are no rows beyond the training length.== A 1,100-token input needs positions 1024…1099, and those rows don't exist. Adding fresh rows doesn't help, because they were never trained.
 
-![[position-embeddings-06-training-length-limit.png]]
+![position embeddings 06 training length limit](attachments/position-embeddings-06-training-length-limit.png)
 
 # 6. Method 2: sinusoidal positions (Attention Is All You Need, 2017)
 - Use a ==**fixed formula** instead of a table==. Nothing is learned, so ==a vector exists for **any** position==, even position 5000.
@@ -86,11 +86,11 @@ $$PE(pos, 2i) = \sin\!\left(\frac{pos}{10000^{2i/d}}\right), \qquad PE(pos, 2i+1
 - **Worked example, position 2, d = 8:** $2i/d$ = 0, 0.25, 0.5, 0.75, so the divisor = 1, 10, 100, 1000 and the angle = 2, 0.2, 0.02, 0.002.
   - Vector = [sin 2, cos 2, sin 0.2, cos 0.2, …] = **[0.91, −0.42, 0.20, 0.98, 0.02, 1.00, 0.00, 1.00]**. For small angles, sin x ≈ x.
 
-![[position-embeddings-07-sinusoidal-position-2.png]]
+![position embeddings 07 sinusoidal position 2](attachments/position-embeddings-07-sinusoidal-position-2.png)
 
 - Positions 0–5 give one row each. Each sin/cos pair has $\sin^2 + \cos^2 = 1$. Cells shown as 1.00 or 0.00 are rounded and differ slightly.
 
-![[position-embeddings-08-sinusoidal-positions-0-5.png]]
+![position embeddings 08 sinusoidal positions 0 5](attachments/position-embeddings-08-sinusoidal-positions-0-5.png)
 
 # 7. Why the vectors are unique: each dimension has its own speed
 - ==A larger divisor makes a dimension change more **slowly**.== The period is $2\pi \times$ divisor: dim 0 repeats every **6.3** positions, dim 2 every 62.8, dim 4 every 628, dim 6 every **6,283**.
@@ -103,7 +103,7 @@ $$PE(pos, 2i) = \sin\!\left(\frac{pos}{10000^{2i/d}}\right), \qquad PE(pos, 2i+1
 > [!example] In plain words
 > A clock's second hand alone can't tell 10:00:05 from 11:00:05. Add the minute and hour hands and the time is unique. Dim 0 is the second hand (repeats every ~6 positions), dim 6 is the hour hand (repeats every ~6,283). Read all the hands together and every position has its own "time".
 
-![[position-embeddings-09-divisor-sets-speed.png]]
+![position embeddings 09 divisor sets speed](attachments/position-embeddings-09-divisor-sets-speed.png)
 
 # 8. The catch with absolute positions
 - With position added to the input, the score expands into **four terms**:
@@ -118,7 +118,7 @@ $$\big((x_i + p_i)W_q\big)\cdot\big((x_j + p_j)W_k\big) = \underbrace{x_iW_q\cdo
 - This is what fixes the dogs/animals example: the extra three terms make the two scores different.
 - But the score depends on positions $i$ and $j$ ==**separately**==. Nothing forces it to depend only on how far apart the tokens are.
 
-![[position-embeddings-10-score-four-terms.png]]
+![position embeddings 10 score four terms](attachments/position-embeddings-10-score-four-terms.png)
 
 ---
 
@@ -140,14 +140,14 @@ $$\text{score}_{ij} = q_i \cdot \left(k_j + a_{\text{clip}(j-i)}\right)$$
 
 - An optional second set of distance vectors can also be added to the **value**.
 
-![[position-embeddings-11-shaw-clipped-distances.png]]
+![position embeddings 11 shaw clipped distances](attachments/position-embeddings-11-shaw-clipped-distances.png)
 
 - **Example** ("Dream big and work for it"): query "it" (pos 5) → key "and" (pos 2) is −3, clipped to −2, and the score goes 0.47 → **−0.59**. Query "big" (pos 1) → "and" is +1, and the score goes 0.76 → **1.48**. ==Same key, different look per query.==
 
 > [!example] In plain words
 > "and" gets a different badge depending on who is looking: to "it" it is "2+ steps to my left", to "big" it is "1 step to my right". So the same word can be attractive to one reader and unattractive to another, purely because of distance.
 
-![[position-embeddings-12-shaw-key-example.png]]
+![position embeddings 12 shaw key example](attachments/position-embeddings-12-shaw-key-example.png)
 
 # 11. Method 4: relative bias (T5, Raffel et al. 2019)
 - T5 = **T**ext-**T**o-**T**ext **T**ransfer **T**ransformer (five T's). It treats every task as text in, text out.
@@ -168,11 +168,11 @@ $$\text{score}_{ij} = q_i \cdot k_j + b_{\text{bucket}(j-i)}$$
 > [!example] In plain words
 > It is like giving directions: "next door", "two doors down", "three doors down" are all different, but beyond that you say "down the street" or "across town". T5 keeps exact house numbers for the nearest 8 neighbours and then switches to rough zones. Each head learns its own preference, so one head can favour neighbours while another looks far away.
 
-![[position-embeddings-13-t5-buckets.png]]
+![position embeddings 13 t5 buckets](attachments/position-embeddings-13-t5-buckets.png)
 
 - **Effect** (query "it"): biases run from −0.8 (far "Dream") to +0.6 ("it"), so the weight on "Dream" falls 0.20 → 0.08 and on "it" rises 0.18 → 0.31. ==Attention shifts toward nearby words.==
 
-![[position-embeddings-14-t5-weights-shift.png]]
+![position embeddings 14 t5 weights shift](attachments/position-embeddings-14-t5-weights-shift.png)
 
 # 12. Demo: with vs without position vectors
 - A tiny GPT trained twice on **TinyStories**: ==with position vectors the test loss is lower==, and the stories go from word salad to rough but partly coherent text (short training run).

@@ -12,7 +12,7 @@
 - The architecture of a model refers to the components of a model, how they connect and interact with each other, and how they process input. Each architecture has its own inductive bias, a set of assumptions made about the data and tasks it will be used for, biasing the model toward certain types of solutions.
 
 
-![[Pasted image 20260815120732.png]]
+![pasted image 20260815120732](attachments/pasted-image-20260815120732.png)
 Fig. How all the ingredients come together to make an LLM
 
 
@@ -23,7 +23,7 @@ Once you train the with pretraining dataset you get a base model. Model provider
 
 Based on the specific augmentation carried out, the resulting models are called _instruct models_, _chat models_, and so on.
 
-![[Pasted image 20260815121107.png|454]]
+![pasted image 20260815121107|454](attachments/pasted-image-20260815121107.png)
 Fig. The relationship between base models and their derivatives
 
 

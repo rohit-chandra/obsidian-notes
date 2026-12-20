@@ -6,5 +6,5 @@
 
 
 Fig. Tokenizers are also used to process the output of the model by converting the output token ID into the word or token associated with that ID.
-![[Pasted image 20260815115415.png]]
+![pasted image 20260815115415](attachments/pasted-image-20260815115415.png)
 

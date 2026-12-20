@@ -19,7 +19,7 @@ Here are different categories:
 > - Double the sequence length and the grid gets 4× bigger, in both compute and memory.
 > - Memory hook: a room of $n$ people where everyone shakes everyone's hand.
 
-![[attention-family-01-seven-categories-map.png]]
+![attention family 01 seven categories map](attachments/attention-family-01-seven-categories-map.png)
 
 
 # What attention Mechanism is trying to improve
@@ -32,15 +32,15 @@ Here are different categories:
 
 - **Order and Input:** This involves ==how the model understands sequence or spatial structure==. This relates to the Position and Domain categories.
 
-![[attention-family-02-four-things-to-improve.png]]
+![attention family 02 four things to improve](attachments/attention-family-02-four-things-to-improve.png)
 
 
 # Example: Llama3
 
-![[attention-family-03-llama3-five-choices.png]]
+![attention family 03 llama3 five choices](attachments/attention-family-03-llama3-five-choices.png)
 
 
-![[attention-family-04-model-card-table.png]]
+![attention family 04 model card table](attachments/attention-family-04-model-card-table.png)
 
 
 
