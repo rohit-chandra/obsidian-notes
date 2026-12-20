@@ -69,3 +69,5 @@ Here are different categories:
 # Resources:
 
 1. https://lecture1-attention-mechanisms.vercel.app/#/1
+
+**Next:** [Before Attention](2-before-attention.md)

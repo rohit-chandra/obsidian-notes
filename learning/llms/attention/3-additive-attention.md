@@ -1,5 +1,5 @@
 Additive Attention (Bahdanau Attention, 2014): the fix for the single-context-vector bottleneck
-Previous: [[2-before-attention]] · Map: [[1-the-attention-family]]
+Previous: [Before Attention](2-before-attention.md) · Map: [The Attention Family](1-the-attention-family.md)
 
 > [!important] Remember
 > - Keep **all** encoder states $h_j$, and at every output word blend them with weights $\alpha_{ij}$ that sum to 1.
@@ -263,7 +263,7 @@ $$e_{ij} = v^\top \tanh\!\left(W_1\, s_{i-1} + W_2\, h_j\right)$$
 - **Additive score:** $v^\top \tanh(W_1 s + W_2 h)$. The two vectors meet through **addition**.
 - The alignment is **learned**, and shows up in the heatmap as bright cells off the diagonal.
 
-**Next ([[4-dot-product-attention]]):** Luong (2015) asks what happens if the score is *just a multiplication*. That leads to dot-product attention, then **scaled dot-product attention** (Attention Is All You Need, 2017), the score used inside Llama, DeepSeek and Kimi.
+**Next ([Dot-Product Attention](4-dot-product-attention.md)):** Luong (2015) asks what happens if the score is *just a multiplication*. That leads to dot-product attention, then **scaled dot-product attention** (Attention Is All You Need, 2017), the score used inside Llama, DeepSeek and Kimi.
 
 # Resources:
 1. Video: https://www.youtube.com/watch?v=6yIe4ekER14 (Vizuara, The Attention Family, Lecture 3)

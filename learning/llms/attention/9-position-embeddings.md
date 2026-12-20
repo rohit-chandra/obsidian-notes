@@ -1,5 +1,5 @@
 Position Embeddings (learned, sinusoidal, Shaw relative, T5 relative bias): how attention gets to know word order, and where each method enters the computation
-Previous: [[8-multi-head-attention]] · Map: [[1-the-attention-family]]
+Previous: [Multi-Head Attention](8-multi-head-attention.md) · Map: [The Attention Family](1-the-attention-family.md)
 
 > [!important] Remember
 > - Attention alone is order-blind: same tokens in any order give the same per-word outputs.
@@ -206,7 +206,7 @@ $$\text{score}_{ij} = q_i \cdot k_j + b_{\text{bucket}(j-i)}$$
 - **Relative:** Shaw adds a learned vector per clipped distance (5 vectors) to the **key**. T5 adds a learned scalar per log-spaced distance bucket (32 per head) to the **score**.
 - Position can enter at the **input**, the **key** or the **score**. Rotating q and k is the next option.
 
-**Next ([[10-rope-alibi]]):** RoPE rotates q and k by position-dependent angles so their dot product depends only on the distance. ALiBi subtracts a fixed penalty × distance from the score. Also: stretching a short-context model to 128K tokens.
+**Next ([RoPE and ALiBi](10-rope-alibi.md)):** RoPE rotates q and k by position-dependent angles so their dot product depends only on the distance. ALiBi subtracts a fixed penalty × distance from the score. Also: stretching a short-context model to 128K tokens.
 
 # Resources:
 1. Video: https://www.youtube.com/watch?v=NmyR0gCByoU (Vizuara, The Attention Family, Lecture 9)

@@ -1,6 +1,6 @@
 ---
 categories:
-  - "[[Interview Prep]]"
+  - "Interview Prep"
 topics: []
 confidence: 
 last_reviewed: {{date}}
@@ -8,7 +8,7 @@ sources: []
 ---
 %%
 Interview-prep note structure (only for this folder).
-- topics: links like "[[Transformers]]", "[[Inference]]", "[[Post-training]]"
+- topics: labels like "Transformers", "Inference", "Post-training"
 - confidence (1–7): 1 never seen · 3 recognise, can't explain · 5 explain + derive math · 7 could teach it
 - last_reviewed: update every time you revise the note
 - sources: papers, blogs, videos

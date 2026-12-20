@@ -1,5 +1,5 @@
 The KV cache: during generation, store every earlier token's keys and values (never queries) so each new token costs one row instead of a full recompute, and pay for it in GPU memory
-Previous: [[10-rope-alibi]] · Map: [[1-the-attention-family]]
+Previous: [RoPE and ALiBi](10-rope-alibi.md) · Map: [The Attention Family](1-the-attention-family.md)
 
 > [!important] Remember
 > - A new token's context vector needs **its own query** plus **all keys and values up to now**. Old queries are never used again, so we cache **K and V, not Q**.
@@ -34,7 +34,7 @@ $$CV = \text{softmax}\!\left(\frac{QK^\top}{\sqrt{d_k}} + M\right)V$$
 > - $\times V$: each output row is an ==attention-weighted sum of value vectors==.
 > - Memory hook: **queries ask, keys answer "how relevant am I?", values are what gets handed over**. Only the asking is tied to the current token.
 
-> Note: the video says RoPE is applied "to the keys and values". RoPE rotates **queries and keys**; values are never rotated ([[10-rope-alibi]]).
+> Note: the video says RoPE is applied "to the keys and values". RoPE rotates **queries and keys**; values are never rotated ([RoPE and ALiBi](10-rope-alibi.md)).
 
 # 3. The causal weight matrix, written out
 - After score → scale → mask → softmax, the 3×3 weights are lower-triangular, with each row summing to 1:

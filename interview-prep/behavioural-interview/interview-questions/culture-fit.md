@@ -1,8 +1,8 @@
 ---
 categories:
-  - "[[Interview Prep]]"
+  - "Interview Prep"
 topics:
-  - "[[Behavioural]]"
+  - "Behavioural"
 confidence: 
 last_reviewed: 2025-08-17
 sources:

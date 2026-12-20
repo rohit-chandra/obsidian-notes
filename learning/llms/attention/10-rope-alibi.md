@@ -1,5 +1,5 @@
 RoPE, ALiBi and longer context: rotate q and k so the score sees only distance, subtract a distance penalty, and stretch RoPE's angles to read text longer than training
-Previous: [[9-position-embeddings]] · Map: [[1-the-attention-family]]
+Previous: [Position Embeddings](9-position-embeddings.md) · Map: [The Attention Family](1-the-attention-family.md)
 
 > [!important] Remember
 > - **RoPE** rotates each 2-D pair of q (at position m) by $m\theta_i$ and of k (at n) by $n\theta_i$. The score then depends only on **n − m**. Values are **not** rotated.
@@ -40,7 +40,7 @@ Still **category 6: Position** (how attention knows order, and how the context i
 $$R(\alpha) = \begin{pmatrix} \cos\alpha & -\sin\alpha \\ \sin\alpha & \cos\alpha \end{pmatrix}, \qquad q_m = R(m\theta)\,q$$
 
 > [!tip] Intuition
-> - $R(\alpha)$ is the standard 2-D rotation: it spins a vector by α. Example: R(90°) = [[0, −1], [1, 0]] sends (1, 0.35) to (−0.35, 1).
+> - $R(\alpha)$ is the standard 2-D rotation: it spins a vector by α. Example: R(90°) = `[[0, −1], [1, 0]]` sends (1, 0.35) to (−0.35, 1).
 > - $m\theta$: the angle grows **linearly** with position. Position 0 is untouched, and each later token turns a bit further, like a clock hand.
 > - Rotation is orthogonal ($R^\top R = I$), so lengths are preserved. That's why RoPE doesn't distort the "content" magnitude of q or k.
 > - Memory hook: **position = how far the hand has turned**.
@@ -183,7 +183,7 @@ $$\text{base}' = \text{base}\cdot s^{\,d/(d-2)} = 10000 \cdot 4^{128/126} \appro
 - Beyond the training length, the slow pairs hit unseen angles (0.47 rad at 4K vs 1.89 rad at 16K).
 - PI: divide positions by s (cheap, but blurs neighbours). NTK: raise the base (10,000 → ~40,890 for 4×). YaRN: keep fast pairs, squeeze slow pairs, plus a temperature.
 
-**Next:** [[11-kv-cache]]. Why generation stores keys and values (and not queries), and how much memory that cache needs.
+**Next:** [KV Cache](11-kv-cache.md). Why generation stores keys and values (and not queries), and how much memory that cache needs.
 
 # Resources:
 1. Video: https://www.youtube.com/watch?v=sWyJ0L-cfMw (Vizuara, The Attention Family, Lecture 10)

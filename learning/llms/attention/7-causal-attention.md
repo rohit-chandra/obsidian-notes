@@ -1,5 +1,5 @@
 Causal (Masked) Self-Attention: blank out the upper triangle of the score matrix so every token sees only itself and the past, the attention inside GPT
-Previous: [[6-qkv-self-attention]] · Map: [[1-the-attention-family]]
+Previous: [QKV Self-Attention](6-qkv-self-attention.md) · Map: [The Attention Family](1-the-attention-family.md)
 
 > [!important] Remember
 > - Training must imitate inference: a token may use only itself and the past.
@@ -206,7 +206,7 @@ w = torch.softmax(scores.masked_fill(mask, -torch.inf) / d_k**0.5, dim=-1)
 - **Attention dropout** comes after mask + softmax. It zeroes weights with probability $p$ and scales the survivors by $1/(1-p)$ so expected weights match inference. It is used in training only.
 - Full pipeline: project → score → scale → mask → softmax → dropout → mix. That is GPT's attention, in about 20 lines.
 
-**Next ([[8-multi-head-attention]]):** one head gives one set of weights, so it is one "way of looking". Multi-head attention runs several heads in parallel, each with its own $W_q, W_k, W_v$, then concatenates them, with no Python loop.
+**Next ([Multi-Head Attention](8-multi-head-attention.md)):** one head gives one set of weights, so it is one "way of looking". Multi-head attention runs several heads in parallel, each with its own $W_q, W_k, W_v$, then concatenates them, with no Python loop.
 
 # Resources:
 1. Video: https://www.youtube.com/watch?v=Dv8e0ayAikA (Vizuara, The Attention Family, Lecture 7)
