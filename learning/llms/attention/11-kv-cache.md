@@ -157,7 +157,9 @@ $$\text{KV bytes} = 2 \times n_{\text{layers}} \times n_{\text{kv heads}} \times
 # Resources:
 1. Video: https://www.youtube.com/watch?v=-rQT4AaZXKI (Vizuara, The Attention Family, Lecture 11)
 2. Slides: https://lecture11-attention-mechanisms.vercel.app (password-protected at the time of writing)
-3. Llama 2: Open Foundation and Fine-Tuned Chat Models (Touvron et al., 2023): https://arxiv.org/abs/2307.09288
-4. Efficiently Scaling Transformer Inference (Pope et al., 2022/2023), the source of the slide's cost analysis: https://arxiv.org/abs/2211.05102
-5. PagedAttention / vLLM (Kwon et al., 2023), for next lecture: https://arxiv.org/abs/2309.06180
-6. Attention Is All You Need (Vaswani et al., 2017): https://arxiv.org/abs/1706.03762
+3. https://outcomeschool.com/blog/prefill-vs-decode-llm-inference-optimization
+4. https://outcomeschool.com/blog/kv-cache-in-llms
+5. Llama 2: Open Foundation and Fine-Tuned Chat Models (Touvron et al., 2023): https://arxiv.org/abs/2307.09288
+6. Efficiently Scaling Transformer Inference (Pope et al., 2022/2023), the source of the slide's cost analysis: https://arxiv.org/abs/2211.05102
+7. PagedAttention / vLLM (Kwon et al., 2023), for next lecture: https://arxiv.org/abs/2309.06180
+8. Attention Is All You Need (Vaswani et al., 2017): https://arxiv.org/abs/1706.03762
